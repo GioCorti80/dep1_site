@@ -18,16 +18,52 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-SELECT
-    table_name,
-    partition_id,
-    total_rows,
-    total_logical_bytes,
-    last_modified_time
-FROM
-    `project_id.dataset_id.INFORMATION_SCHEMA.PARTITIONS`
-WHERE
-    table_name = 'nome_tabella'
-ORDER BY
-    last_modified_time DESC;
+-- @data_rif DATE
+-- @ndg STRING
+-- @importo_min FLOAT64
+-- @numero_operazioni INT64
+
+SELECT *
+FROM `project.dataset.tabella`
+WHERE data_rif = @data_rif
+  AND ndg = @ndg
+  AND importo > @importo_min
+  AND numero_operazioni > @numero_operazioni
+
+import re
+
+def extract_sql_params(sql):
+
+    pattern = r'--\s*@(\w+)\s+(DATE|STRING|INT64|FLOAT64|BOOL|TIMESTAMP|DATETIME)'
+
+    return {
+        name: param_type
+        for name, param_type in re.findall(
+            pattern,
+            sql,
+            re.IGNORECASE
+        )
+    }
+
+def create_job_config(sql, query_params):
+
+    param_types = extract_sql_params(sql)
+
+    query_parameters = []
+
+    for name, param_type in param_types.items():
+
+        value = getattr(args, name)
+
+        query_parameters.append(
+            bigquery.ScalarQueryParameter(
+                name,
+                param_type,
+                value
+            )
+        )
+
+    return bigquery.QueryJobConfig(
+        query_parameters=query_parameters
+    )
 </pre>
