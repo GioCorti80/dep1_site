@@ -136,4 +136,34 @@ def create_job_config(sql, args):
     )
 
 client.query(sql, job_config=job_config)
+
+
+from google.cloud import bigquery
+
+def create_job_config(sql, args):
+
+    param_types = extract_sql_params(sql)
+
+    query_parameters = []
+
+    for name, param_type in param_types.items():
+
+        value = args.extra_params.get(name)
+
+        if value is None:
+            raise ValueError(
+                f"Parametro SQL obbligatorio non specificato: {name}"
+            )
+
+        query_parameters.append(
+            bigquery.ScalarQueryParameter(
+                name,
+                param_type,
+                value
+            )
+        )
+
+    return bigquery.QueryJobConfig(
+        query_parameters=query_parameters
+    )
 </pre>
