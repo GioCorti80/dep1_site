@@ -87,4 +87,53 @@ def parse_args():
         args.extra_params[key] = value
 
     return args
+
+
+args = parse_args()
+
+job_config = create_job_config(sql, args)
+
+def convert_param(value, param_type):
+
+    conversions = {
+        "STRING": str,
+        "INT64": int,
+        "FLOAT64": float,
+        "BOOL": lambda x: x.lower() in ("true", "1"),
+        "DATE": lambda x: datetime.date.fromisoformat(x),
+        "TIMESTAMP": lambda x: datetime.datetime.fromisoformat(x),
+        "DATETIME": lambda x: datetime.datetime.fromisoformat(x)
+    }
+
+    return conversions[param_type](value)
+
+
+def create_job_config(sql, args):
+
+    param_types = extract_sql_params(sql)
+
+    query_parameters = []
+
+    for name, param_type in param_types.items():
+
+        value = args.extra_params.get(name)
+
+        if value is None:
+            raise ValueError(f"Parametro mancante: {name}")
+
+        value = convert_param(value, param_type)
+
+        query_parameters.append(
+            bigquery.ScalarQueryParameter(
+                name,
+                param_type,
+                value
+            )
+        )
+
+    return bigquery.QueryJobConfig(
+        query_parameters=query_parameters
+    )
+
+client.query(sql, job_config=job_config)
 </pre>
