@@ -166,4 +166,13 @@ def create_job_config(sql, args):
     return bigquery.QueryJobConfig(
         query_parameters=query_parameters
     )
+
+query_job = client.query(sql, job_config=job_config)
+
+print("QUERY:")
+print(query_job.query)
+
+print("PARAMETRI:")
+for p in query_job.query_parameters:
+    print(f"@{p.name} = {p.value} ({p.type_})")
 </pre>
