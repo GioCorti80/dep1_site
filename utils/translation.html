@@ -66,4 +66,25 @@ def create_job_config(sql, query_params):
     return bigquery.QueryJobConfig(
         query_parameters=query_parameters
     )
+
+import argparse
+
+def parse_args():
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--project", default="my-project")
+    parser.add_argument("--dataset", default="my-dataset")
+
+    args, unknown = parser.parse_known_args()
+
+    args.extra_params = {}
+
+    for i in range(0, len(unknown), 2):
+        key = unknown[i].lstrip("-")
+        value = unknown[i + 1] if i + 1 < len(unknown) else None
+
+        args.extra_params[key] = value
+
+    return args
 </pre>
