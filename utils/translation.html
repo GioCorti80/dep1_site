@@ -21,17 +21,65 @@
 import bigframes.pandas as bpd
 import bigframes.bigquery as bbq
 
-df["similarity"] = bbq.sql_scalar(
-    """
-    CASE
-        WHEN {0} IS NULL OR {1} IS NULL THEN NULL
-        WHEN GREATEST(LENGTH({0}), LENGTH({1})) = 0 THEN 1.0
-        ELSE 1.0 - SAFE_DIVIDE(
-            EDIT_DISTANCE({0}, {1}),
-            GREATEST(LENGTH({0}), LENGTH({1}))
+import bigframes.pandas as bpd
+import bigframes.bigquery as bbq
+
+sql = """
+(
+    SELECT
+        SAFE_DIVIDE(
+            (
+                SELECT COUNT(*)
+                FROM UNNEST(a) x
+                WHERE x IN UNNEST(b)
+            ),
+            (
+                SELECT COUNT(*)
+                FROM UNNEST(a)
+            )
+            +
+            (
+                SELECT COUNT(*)
+                FROM UNNEST(b)
+            )
+            -
+            (
+                SELECT COUNT(*)
+                FROM UNNEST(a) x
+                WHERE x IN UNNEST(b)
+            )
         )
-    END
-    """,
+    FROM (
+        SELECT
+            ARRAY(
+                SELECT DISTINCT word
+                FROM UNNEST(
+                    SPLIT(
+                        REGEXP_REPLACE(UPPER(COALESCE({0}, '')),
+                                       r'[^\\p{L}\\p{N}]+', ' '),
+                        ' '
+                    )
+                ) word
+                WHERE word != ''
+            ) a,
+
+            ARRAY(
+                SELECT DISTINCT word
+                FROM UNNEST(
+                    SPLIT(
+                        REGEXP_REPLACE(UPPER(COALESCE({1}, '')),
+                                       r'[^\\p{L}\\p{N}]+', ' '),
+                        ' '
+                    )
+                ) word
+                WHERE word != ''
+            ) b
+    )
+)
+"""
+
+df["jaccard"] = bbq.sql_scalar(
+    sql,
     columns=[
         df["string1"],
         df["string2"]
