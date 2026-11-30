@@ -21,8 +21,17 @@
 import bigframes.pandas as bpd
 import bigframes.bigquery as bbq
 
-df["distance"] = bbq.sql_scalar(
-    "EDIT_DISTANCE({0}, {1})",
+df["similarity"] = bbq.sql_scalar(
+    """
+    CASE
+        WHEN {0} IS NULL OR {1} IS NULL THEN NULL
+        WHEN GREATEST(LENGTH({0}), LENGTH({1})) = 0 THEN 1.0
+        ELSE 1.0 - SAFE_DIVIDE(
+            EDIT_DISTANCE({0}, {1}),
+            GREATEST(LENGTH({0}), LENGTH({1}))
+        )
+    END
+    """,
     columns=[
         df["string1"],
         df["string2"]
