@@ -18,4 +18,14 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
+import bigframes.pandas as bpd
+import bigframes.bigquery as bbq
+
+df["distance"] = bbq.sql_scalar(
+    "EDIT_DISTANCE({0}, {1})",
+    columns=[
+        df["string1"],
+        df["string2"]
+    ]
+)
 </pre>
