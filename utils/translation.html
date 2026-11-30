@@ -18,71 +18,49 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-import bigframes.pandas as bpd
-import bigframes.bigquery as bbq
-
-import bigframes.pandas as bpd
-import bigframes.bigquery as bbq
-
-sql = """
-(
-    SELECT
-        SAFE_DIVIDE(
-            (
-                SELECT COUNT(*)
-                FROM UNNEST(a) x
-                WHERE x IN UNNEST(b)
-            ),
-            (
-                SELECT COUNT(*)
-                FROM UNNEST(a)
-            )
-            +
-            (
-                SELECT COUNT(*)
-                FROM UNNEST(b)
-            )
-            -
-            (
-                SELECT COUNT(*)
-                FROM UNNEST(a) x
-                WHERE x IN UNNEST(b)
-            )
+df["token_similarity"] = bbq.sql_scalar(
+    """
+    (
+      SELECT SAFE_DIVIDE(
+        (
+          SELECT COUNT(*)
+          FROM UNNEST(a) x
+          WHERE EXISTS (
+            SELECT 1
+            FROM UNNEST(b) y
+            WHERE EDIT_DISTANCE(
+              x, y, max_distance => 2
+            ) <= 2
+          )
+        ),
+        ARRAY_LENGTH(a) + ARRAY_LENGTH(b) -
+        (
+          SELECT COUNT(*)
+          FROM UNNEST(a) x
+          WHERE EXISTS (
+            SELECT 1
+            FROM UNNEST(b) y
+            WHERE EDIT_DISTANCE(
+              x, y, max_distance => 2
+            ) <= 2
+          )
         )
-    FROM (
+      )
+      FROM (
         SELECT
-            ARRAY(
-                SELECT DISTINCT word
-                FROM UNNEST(
-                    SPLIT(
-                        REGEXP_REPLACE(UPPER(COALESCE({0}, '')),
-                                       r'[^\\p{L}\\p{N}]+', ' '),
-                        ' '
-                    )
-                ) word
-                WHERE word != ''
-            ) a,
-
-            ARRAY(
-                SELECT DISTINCT word
-                FROM UNNEST(
-                    SPLIT(
-                        REGEXP_REPLACE(UPPER(COALESCE({1}, '')),
-                                       r'[^\\p{L}\\p{N}]+', ' '),
-                        ' '
-                    )
-                ) word
-                WHERE word != ''
-            ) b
+          ARRAY(
+            SELECT DISTINCT t
+            FROM UNNEST(SPLIT(UPPER({0}), ' ')) t
+            WHERE t != ''
+          ) a,
+          ARRAY(
+            SELECT DISTINCT t
+            FROM UNNEST(SPLIT(UPPER({1}), ' ')) t
+            WHERE t != ''
+          ) b
+      )
     )
-)
-"""
-
-df["jaccard"] = bbq.sql_scalar(
-    sql,
-    columns=[
-        df["string1"],
-        df["string2"]
-    ]
+    """,
+    columns=[df["string1"], df["string2"]]
 )
 </pre>
