@@ -18,46 +18,28 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-df["token_similarity"] = bbq.sql_scalar(
+df["similarity"] = bbq.sql_scalar(
     """
     (
       SELECT SAFE_DIVIDE(
         (
           SELECT COUNT(*)
           FROM UNNEST(a) x
-          WHERE EXISTS (
-            SELECT 1
-            FROM UNNEST(b) y
-            WHERE EDIT_DISTANCE(
-              x, y, max_distance => 2
-            ) <= 2
-          )
+          WHERE x IN UNNEST(b)
         ),
-        ARRAY_LENGTH(a) + ARRAY_LENGTH(b) -
         (
           SELECT COUNT(*)
-          FROM UNNEST(a) x
-          WHERE EXISTS (
-            SELECT 1
-            FROM UNNEST(b) y
-            WHERE EDIT_DISTANCE(
-              x, y, max_distance => 2
-            ) <= 2
+          FROM (
+            SELECT token FROM UNNEST(a) token
+            UNION DISTINCT
+            SELECT token FROM UNNEST(b) token
           )
         )
       )
       FROM (
         SELECT
-          ARRAY(
-            SELECT DISTINCT t
-            FROM UNNEST(SPLIT(UPPER({0}), ' ')) t
-            WHERE t != ''
-          ) a,
-          ARRAY(
-            SELECT DISTINCT t
-            FROM UNNEST(SPLIT(UPPER({1}), ' ')) t
-            WHERE t != ''
-          ) b
+          SPLIT(UPPER({0}), ' ') a,
+          SPLIT(UPPER({1}), ' ') b
       )
     )
     """,
