@@ -38,8 +38,16 @@ df["similarity"] = bbq.sql_scalar(
       )
       FROM (
         SELECT
-          SPLIT(UPPER({0}), ' ') a,
-          SPLIT(UPPER({1}), ' ') b
+          ARRAY(
+            SELECT DISTINCT token
+            FROM UNNEST(SPLIT(UPPER(COALESCE({0}, '')), ' ')) token
+            WHERE token != ''
+          ) a,
+          ARRAY(
+            SELECT DISTINCT token
+            FROM UNNEST(SPLIT(UPPER(COALESCE({1}, '')), ' ')) token
+            WHERE token != ''
+          ) b
       )
     )
     """,
