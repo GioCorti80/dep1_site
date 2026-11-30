@@ -18,161 +18,21 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
--- @data_rif DATE
--- @ndg STRING
--- @importo_min FLOAT64
--- @numero_operazioni INT64
+Buongiorno Giuseppe,
 
-SELECT *
-FROM `project.dataset.tabella`
-WHERE data_rif = @data_rif
-  AND ndg = @ndg
-  AND importo > @importo_min
-  AND numero_operazioni > @numero_operazioni
+i job sono generalmente denominati utilizzando il nome della tabella RAW di riferimento, mentre il task che viene normalmente monitorato è quello relativo alla creazione della corrispondente tabella TRUSTED.
 
-import re
+Alcuni esempi sono:
 
-def extract_sql_params(sql):
+DAG1
 
-    pattern = r'--\s*@(\w+)\s+(DATE|STRING|INT64|FLOAT64|BOOL|TIMESTAMP|DATETIME)'
+DAG2
 
-    return {
-        name: param_type
-        for name, param_type in re.findall(
-            pattern,
-            sql,
-            re.IGNORECASE
-        )
-    }
+Per verificare la disponibilità delle sorgenti è possibile utilizzare sia le query BigQuery sia il monitoraggio dei job TRUSTED tramite Airflow.
 
-def create_job_config(sql, query_params):
+In genere, per contenere i costi, viene preferito l'utilizzo dell'ExternalSensor, che consente di monitorare direttamente l'esecuzione dei DAG.
 
-    param_types = extract_sql_params(sql)
+Tuttavia, considerando che il controllo delle tabelle verrebbe effettuato una sola volta al giorno, ritengo che anche l'utilizzo di query BigQuery possa essere una soluzione adeguata.
 
-    query_parameters = []
-
-    for name, param_type in param_types.items():
-
-        value = getattr(args, name)
-
-        query_parameters.append(
-            bigquery.ScalarQueryParameter(
-                name,
-                param_type,
-                value
-            )
-        )
-
-    return bigquery.QueryJobConfig(
-        query_parameters=query_parameters
-    )
-
-import argparse
-
-def parse_args():
-
-    parser = argparse.ArgumentParser()
-
-    parser.add_argument("--project", default="my-project")
-    parser.add_argument("--dataset", default="my-dataset")
-
-    args, unknown = parser.parse_known_args()
-
-    args.extra_params = {}
-
-    for i in range(0, len(unknown), 2):
-        key = unknown[i].lstrip("-")
-        value = unknown[i + 1] if i + 1 < len(unknown) else None
-
-        args.extra_params[key] = value
-
-    return args
-
-
-args = parse_args()
-
-job_config = create_job_config(sql, args)
-
-def convert_param(value, param_type):
-
-    conversions = {
-        "STRING": str,
-        "INT64": int,
-        "FLOAT64": float,
-        "BOOL": lambda x: x.lower() in ("true", "1"),
-        "DATE": lambda x: datetime.date.fromisoformat(x),
-        "TIMESTAMP": lambda x: datetime.datetime.fromisoformat(x),
-        "DATETIME": lambda x: datetime.datetime.fromisoformat(x)
-    }
-
-    return conversions[param_type](value)
-
-
-def create_job_config(sql, args):
-
-    param_types = extract_sql_params(sql)
-
-    query_parameters = []
-
-    for name, param_type in param_types.items():
-
-        value = args.extra_params.get(name)
-
-        if value is None:
-            raise ValueError(f"Parametro mancante: {name}")
-
-        value = convert_param(value, param_type)
-
-        query_parameters.append(
-            bigquery.ScalarQueryParameter(
-                name,
-                param_type,
-                value
-            )
-        )
-
-    return bigquery.QueryJobConfig(
-        query_parameters=query_parameters
-    )
-
-client.query(sql, job_config=job_config)
-
-
-from google.cloud import bigquery
-
-def create_job_config(sql, args):
-
-    param_types = extract_sql_params(sql)
-
-    query_parameters = []
-
-    for name, param_type in param_types.items():
-
-        value = args.extra_params.get(name)
-
-        if value is None:
-            raise ValueError(
-                f"Parametro SQL obbligatorio non specificato: {name}"
-            )
-
-        query_parameters.append(
-            bigquery.ScalarQueryParameter(
-                name,
-                param_type,
-                value
-            )
-        )
-
-    return bigquery.QueryJobConfig(
-        query_parameters=query_parameters
-    )
-
-query_job = client.query(sql, job_config=job_config)
-
-print("QUERY:")
-print(query_job.query)
-
-print("PARAMETRI:")
-for p in query_job.query_parameters:
-    print(f"@{p.name} = {p.value} ({p.type_})")
+Per quanto riguarda le modifiche in PROD, è sempre necessario prevedere l'intervento del team L2, tramite apposita SR.
 </pre>
