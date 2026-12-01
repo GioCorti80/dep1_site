@@ -18,16 +18,5 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-SELECT
-    table_name,
-    partition_id,
-    total_rows,
-    total_logical_bytes,
-    last_modified_time
-FROM
-    `project_id.dataset_id.INFORMATION_SCHEMA.PARTITIONS`
-WHERE
-    table_name = 'nome_tabella'
-ORDER BY
-    last_modified_time DESC;
+We need to wait for the INC to be resolved
 </pre>
