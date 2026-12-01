@@ -18,39 +18,16 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-df["similarity"] = bbq.sql_scalar(
-    """
-    (
-      SELECT SAFE_DIVIDE(
-        (
-          SELECT COUNT(*)
-          FROM UNNEST(a) x
-          WHERE x IN UNNEST(b)
-        ),
-        (
-          SELECT COUNT(*)
-          FROM (
-            SELECT token FROM UNNEST(a) token
-            UNION DISTINCT
-            SELECT token FROM UNNEST(b) token
-          )
-        )
-      )
-      FROM (
-        SELECT
-          ARRAY(
-            SELECT DISTINCT token
-            FROM UNNEST(SPLIT(UPPER(COALESCE({0}, '')), ' ')) token
-            WHERE token != ''
-          ) a,
-          ARRAY(
-            SELECT DISTINCT token
-            FROM UNNEST(SPLIT(UPPER(COALESCE({1}, '')), ' ')) token
-            WHERE token != ''
-          ) b
-      )
-    )
-    """,
-    columns=[df["string1"], df["string2"]]
-)
+SELECT
+    table_name,
+    partition_id,
+    total_rows,
+    total_logical_bytes,
+    last_modified_time
+FROM
+    `project_id.dataset_id.INFORMATION_SCHEMA.PARTITIONS`
+WHERE
+    table_name = 'nome_tabella'
+ORDER BY
+    last_modified_time DESC;
 </pre>
