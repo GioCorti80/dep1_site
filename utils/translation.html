@@ -19,17 +19,12 @@
 <h3>Config</h3>
 <pre>
 Ciao Enrico,
-Ciao Enrico,
 
-il problema è legato al campo VALUE_PDS, che è di tipo BIGNUMERIC. Questa tipologia di dato, generalmente non presente nei dataset del progetto PWCC Lake, richiede una gestione specifica in fase di esportazione.
+allo stato attuale, la soluzione implementata su GCP Composer prevede la possibilità di trasferire i file tramite SFTP verso una cartella di rete.
 
-Le possibili soluzioni sono due:
+L'eventuale caricamento diretto su SharePoint è invece un'esigenza distinta: non è mai stata finora affrontata e non abbiamo attualmente sviluppato un meccanismo che consenta a Composer di depositare i file direttamente su SharePoint.
 
-intervenire sulla query, convertendo il campo al tipo NUMERIC e applicando l'arrotondamento a due decimali;
-
-gestire la conversione direttamente nella generazione dell'Excel, in modo da uniformare il trattamento di questi campi.
-
-Per risolvere l'anomalia nell'immediato interverremo sulla query. A tendere, sarebbe preferibile gestire la conversione direttamente nel processo di generazione degli Excel, seguendo l'approccio già adottato per il KYC di Monitoring Tool.
+Si tratta quindi di un requisito nuovo, che richiede una valutazione tecnica specifica, in quanto il trasferimento SFTP verso una cartella di rete e l'interazione con SharePoint prevedono modalità di integrazione differenti.
 
 Ciao
 </pre>
