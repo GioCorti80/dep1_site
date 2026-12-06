@@ -20,11 +20,13 @@
 <pre>
 Ciao Enrico,
 
-allo stato attuale, la soluzione implementata su GCP Composer prevede la possibilità di trasferire i file tramite SFTP verso una cartella di rete.
+negli ultimi giorni si è verificata un'anomalia nell'esecuzione del report COMPENSATING_CONTROLS, con un errore restituito da BigQuery durante l'elaborazione dei dati.
 
-L'eventuale caricamento diretto su SharePoint è invece un'esigenza distinta: non è mai stata finora affrontata e non abbiamo attualmente sviluppato un meccanismo che consenta a Composer di depositare i file direttamente su SharePoint.
+Dall'analisi del messaggio di errore, una possibile causa potrebbe essere legata al campo eventDateTime, in particolare alla presenza di valori non conformi al formato TIMESTAMP atteso. È stata quindi individuata una possibile soluzione a livello di query, attraverso l'utilizzo di SAFE_CAST in sostituzione del cast diretto.
 
-Si tratta quindi di un requisito nuovo, che richiede una valutazione tecnica specifica, in quanto il trasferimento SFTP verso una cartella di rete e l'interazione con SharePoint prevedono modalità di integrazione differenti.
+Non avendo accesso diretto alla sorgente in produzione, non è stato possibile verificare puntualmente questa ipotesi né confermare che sia effettivamente la causa dell'anomalia.
+
+Proporrei di includere la modifica nella prossima extra release, effettuando contestualmente le verifiche necessarie per valutarne l'efficacia.
 
 Ciao
 </pre>
