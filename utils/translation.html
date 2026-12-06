@@ -19,8 +19,17 @@
 <h3>Config</h3>
 <pre>
 Ciao Enrico,
+Ciao Enrico,
 
-a seguito della verifica, ho riscontrato effettivamente un disallineamento nella query riportata, in cui non risultavano presenti tutti i filtri previsti.
+il problema è legato al campo VALUE_PDS, che è di tipo BIGNUMERIC. Questa tipologia di dato, generalmente non presente nei dataset del progetto PWCC Lake, richiede una gestione specifica in fase di esportazione.
 
-Provvederò ad allinearla e a includere la correzione nella prossima extra release.
+Le possibili soluzioni sono due:
+
+intervenire sulla query, convertendo il campo al tipo NUMERIC e applicando l'arrotondamento a due decimali;
+
+gestire la conversione direttamente nella generazione dell'Excel, in modo da uniformare il trattamento di questi campi.
+
+Per risolvere l'anomalia nell'immediato interverremo sulla query. A tendere, sarebbe preferibile gestire la conversione direttamente nel processo di generazione degli Excel, seguendo l'approccio già adottato per il KYC di Monitoring Tool.
+
+Ciao
 </pre>
