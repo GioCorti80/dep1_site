@@ -18,8 +18,10 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-df["ambito"] = df["regola"].map({
-    "R 378": "movimenti dare",
-    "R 4388": "movimenti avere"
-})
+df_pivot = df.pivot_table(
+    index="NDG",
+    columns="tipo",
+    values="valore_dato_NDG",
+    aggfunc="sum"
+).reset_index()
 </pre>
