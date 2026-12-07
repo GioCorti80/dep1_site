@@ -18,15 +18,8 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-Ciao Enrico,
-
-negli ultimi giorni si è verificata un'anomalia nell'esecuzione del report COMPENSATING_CONTROLS, con un errore restituito da BigQuery durante l'elaborazione dei dati.
-
-Dall'analisi del messaggio di errore, una possibile causa potrebbe essere legata al campo eventDateTime, in particolare alla presenza di valori non conformi al formato TIMESTAMP atteso. È stata quindi individuata una possibile soluzione a livello di query, attraverso l'utilizzo di SAFE_CAST in sostituzione del cast diretto.
-
-Non avendo accesso diretto alla sorgente in produzione, non è stato possibile verificare puntualmente questa ipotesi né confermare che sia effettivamente la causa dell'anomalia.
-
-Proporrei di includere la modifica nella prossima extra release, effettuando contestualmente le verifiche necessarie per valutarne l'efficacia.
-
-Ciao
+df["ambito"] = df["regola"].map({
+    "R 378": "movimenti dare",
+    "R 4388": "movimenti avere"
+})
 </pre>
