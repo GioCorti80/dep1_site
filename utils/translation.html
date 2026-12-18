@@ -18,5 +18,25 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-gcloud auth application-default login --no-launch-browser
+Ciao a tutti,
+
+stiamo gestendo le vulnerabilità segnalate da Xray sul pacchetto `cc-mtool-it-trusted-engine-0.15.0.zip`. Tra queste, risulta una vulnerabilità High relativa alla dipendenza `io.netty:netty-buffer:4.1.82.Final`, presente nei seguenti JAR:
+
+- `jars/dataload.jar`
+- `jars/bkp_dataload_bkp.jar`
+
+Attualmente non siamo in grado di intervenire direttamente sulla remediation, in quanto il repository `app-trusted-engine` contiene esclusivamente i JAR già compilati e non dispone dei relativi sorgenti né dei file di build necessari per aggiornare la dipendenza e ricostruire gli artefatti.
+
+Avremmo quindi bisogno del vostro supporto per:
+
+1. Identificare il repository e i referenti del progetto `dataload` da cui recuperare i sorgenti.
+2. Verificare la possibilità di aggiornare Netty ad almeno la versione `4.1.118.Final` (preferibilmente tramite `netty-bom`) e ricostruire i JAR.
+3. Verificare se `bkp_dataload_bkp.jar` sia ancora necessario o possa essere rimosso.
+
+In assenza dei sorgenti, sarà necessario valutare un'eventuale richiesta di eccezione (waiver) a Xray, adeguatamente motivata.
+
+Vi chiediamo un riscontro entro [data], in modo da poter definire come procedere e rispettare le scadenze di remediation.
+
+Grazie,
+[Nome]
 </pre>
