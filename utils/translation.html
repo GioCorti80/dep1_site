@@ -18,15 +18,25 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-Ciao [Nome],
+Ciao a tutti,
 
-abbiamo effettuato le verifiche sui due report:
+stiamo gestendo le vulnerabilità segnalate da Xray sul pacchetto `cc-mtool-it-trusted-engine-0.15.0.zip`. Tra queste, risulta una vulnerabilità High relativa alla dipendenza `io.netty:netty-buffer:4.1.82.Final`, presente nei seguenti JAR:
 
-- **Report del 24/11:** gli NDG segnalati non risultano presenti.
-- **Report dell'8/12:** gli NDG risultano presenti.
+- `jars/dataload.jar`
+- `jars/bkp_dataload_bkp.jar`
 
-Segnalo inoltre che il report dell'8/12 è stato effettivamente prodotto e inviato solo il 16/12, a causa di un problema legato alla start date del DAG che ne ha ritardato l'esecuzione.
+Attualmente non siamo in grado di intervenire direttamente sulla remediation, in quanto il repository `app-trusted-engine` contiene esclusivamente i JAR già compilati e non dispone dei relativi sorgenti né dei file di build necessari per aggiornare la dipendenza e ricostruire gli artefatti.
 
-Grazie,  
+Avremmo quindi bisogno del vostro supporto per:
+
+1. Identificare il repository e i referenti del progetto `dataload` da cui recuperare i sorgenti.
+2. Verificare la possibilità di aggiornare Netty ad almeno la versione `4.1.118.Final` (preferibilmente tramite `netty-bom`) e ricostruire i JAR.
+3. Verificare se `bkp_dataload_bkp.jar` sia ancora necessario o possa essere rimosso.
+
+In assenza dei sorgenti, sarà necessario valutare un'eventuale richiesta di eccezione (waiver) a Xray, adeguatamente motivata.
+
+Vi chiediamo un riscontro entro [data], in modo da poter definire come procedere e rispettare le scadenze di remediation.
+
+Grazie,
 [Nome]
 </pre>
