@@ -18,25 +18,16 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-Ciao a tutti,
+The DAG testing activities related to the migration and scheduling are substantially completed.
 
-stiamo gestendo le vulnerabilità segnalate da Xray sul pacchetto `cc-mtool-it-trusted-engine-0.15.0.zip`. Tra queste, risulta una vulnerabilità High relativa alla dipendenza `io.netty:netty-buffer:4.1.82.Final`, presente nei seguenti JAR:
+I am therefore planning to proceed with the Composer V3 deployment on January 14th, as requested.
 
-- `jars/dataload.jar`
-- `jars/bkp_dataload_bkp.jar`
+However, one critical point remains open: SFTP connectivity. The required firewall changes for UAT (NAR 54326) have been prepared in the firewall repository, following the approach already adopted for project 125479. However, the PR is still awaiting approval and deployment by the Global Team. I have already contacted Vara Prasad to request his review and approval.
 
-Attualmente non siamo in grado di intervenire direttamente sulla remediation, in quanto il repository `app-trusted-engine` contiene esclusivamente i JAR già compilati e non dispone dei relativi sorgenti né dei file di build necessari per aggiornare la dipendenza e ricostruire gli artefatti.
+Until the changes are approved and deployed, and SFTP connectivity is verified in PROD, I cannot guarantee that all connections will work as expected. Further firewall adjustments may also be required.
 
-Avremmo quindi bisogno del vostro supporto per:
+I will continue working towards the January 14th target, but successful completion of the migration remains dependent on resolving these SFTP-related issues.
 
-1. Identificare il repository e i referenti del progetto `dataload` da cui recuperare i sorgenti.
-2. Verificare la possibilità di aggiornare Netty ad almeno la versione `4.1.118.Final` (preferibilmente tramite `netty-bom`) e ricostruire i JAR.
-3. Verificare se `bkp_dataload_bkp.jar` sia ancora necessario o possa essere rimosso.
-
-In assenza dei sorgenti, sarà necessario valutare un'eventuale richiesta di eccezione (waiver) a Xray, adeguatamente motivata.
-
-Vi chiediamo un riscontro entro [data], in modo da poter definire come procedere e rispettare le scadenze di remediation.
-
-Grazie,
-[Nome]
+Thanks and regards,
+Andrea
 </pre>
