@@ -18,18 +18,18 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-import pandas as pd
+**Requested Activities**
 
-Ciao Marco,
+**Step 1 – Upload the file**
 
-da quanto ho potuto ricostruire dalla SR, l'attività prevede la predisposizione di query e relativi report da schedulare, con successivo invio dei file a DDH tramite SFTP. Si tratta di una modalità operativa che ho già gestito in passato.
+Upload the provided file to the following GCS bucket:
 
-Tra oggi e domani mi occuperò di implementare i due flussi relativi ai Mediatori Creditizi e di verificare contestualmente anche gli altri flussi richiesti, così da valutarne la fattibilità complessiva.
+`report-out` / `mandatory` / `report-output`
 
-Ti aggiornerò sugli esiti.
+**Step 2 – Execute the DAG**
 
-Per quanto riguarda il test in UAT, potrò provare a effettuare un invio utilizzando i dati presenti sul layer di UAT. Non avendo accesso diretto al Monitoring Tool, non ho visibilità sulla disponibilità e sulla numerosità dei dati nelle relative tabelle. Verificherò quindi prima se sono presenti dati sufficienti per poter eseguire il test.
+Trigger the following DAG using the parameters specified below:
 
-Grazie,
-Andrea
+- **DAG ID:** [DAG name]
+- **Parameters:** [List of parameters]
 </pre>
