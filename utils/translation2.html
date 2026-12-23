@@ -18,13 +18,36 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-Buongiorno Patrizia,
+import pandas as pd
 
-in Sanction Embargo, quando nella stessa giornata si verificano variazioni relative a più Paesi che ricadono nel medesimo SRP, viene generata un'unica riga di segnalazione.
+file_path = "file.xlsx"
 
-Nel caso specifico, essendo variati nella stessa giornata i Paesi di relazione commerciale Russia e Bielorussia, entrambi riconducibili a SRP6, il sistema ha prodotto un'unica segnalazione, indicando RU (Russia) nel campo Paese segnalazione e riportando entrambi i Paesi nel campo descrittivo Paese post variazione.
+with pd.ExcelFile(file_path, engine="openpyxl") as xls:
 
-L'evento PG RR relativo alla Bielorussia è invece una segnalazione distinta, riferita alla specifica variazione di tale Paese.
+    # Leggo il primo sheet per recuperare le colonne
+    columns = pd.read_excel(
+        xls,
+        sheet_name=0,
+        nrows=0
+    ).columns
 
-Grazie.
+    df_list = []
+
+    for i, sheet_name in enumerate(xls.sheet_names):
+
+        if i == 0:
+            df = pd.read_excel(xls, sheet_name=sheet_name)
+        else:
+            df = pd.read_excel(
+                xls,
+                sheet_name=sheet_name,
+                header=None,
+                names=columns
+            )
+
+        df_list.append(df)
+
+    df_final = pd.concat(df_list, ignore_index=True)
+
+    del df_list
 </pre>
