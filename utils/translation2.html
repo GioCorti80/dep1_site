@@ -20,34 +20,14 @@
 <pre>
 import pandas as pd
 
-file_path = "file.xlsx"
+Ciao Marco,
 
-with pd.ExcelFile(file_path, engine="openpyxl") as xls:
+da quanto ho potuto ricostruire dalla SR, l'attività prevede la predisposizione di query e relativi report da schedulare, con successivo invio dei file a DDH tramite SFTP. Si tratta di una modalità operativa che ho già gestito in passato.
 
-    # Leggo il primo sheet per recuperare le colonne
-    columns = pd.read_excel(
-        xls,
-        sheet_name=0,
-        nrows=0
-    ).columns
+Tra oggi e domani mi occuperò di implementare i due flussi relativi ai Mediatori Creditizi e di verificare contestualmente anche gli altri flussi richiesti, così da valutarne la fattibilità complessiva.
 
-    df_list = []
+Ti aggiornerò sugli esiti.
 
-    for i, sheet_name in enumerate(xls.sheet_names):
-
-        if i == 0:
-            df = pd.read_excel(xls, sheet_name=sheet_name)
-        else:
-            df = pd.read_excel(
-                xls,
-                sheet_name=sheet_name,
-                header=None,
-                names=columns
-            )
-
-        df_list.append(df)
-
-    df_final = pd.concat(df_list, ignore_index=True)
-
-    del df_list
+Grazie,
+Andrea
 </pre>
