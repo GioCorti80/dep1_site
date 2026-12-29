@@ -17,5 +17,16 @@
 </head>
 <h1>Translation</h1>
 <h3>Config</h3>
-<pre>
-Hi Baladika, we are investigating the issue with the DAG. I believe we should wait for the next release, which should include the query fix, before proceeding with the recovery.</pre>
+<pre> 
+Ciao Marco, ciao a tutti,
+
+lato DataLake (modulo secret_manager.py) per la cifratura PGP abbiamo utilizzato principalmente le librerie Python pgpy e google-cloud-secret-manager (oltre a hashlib, pandas e subprocess/gsutil per la generazione del file di controllo).
+
+Il funzionamento segue sostanzialmente questi step:
+
+Caricamento e recupero della chiave su Google Secret Manager: la chiave pubblica PGP viene caricata come segreto su Google Secret Manager. A runtime la funzione access_secret_version si collega tramite SecretManagerServiceClient e recupera la versione più recente del segreto decodificandola in UTF-8 (approccio utile anche per gestire la rotazione periodica delle chiavi).
+
+Cifratura del file: la funzione encrypt_csv carica la chiave pubblica tramite pgpy.PGPKey.from_blob, legge il CSV in ingresso, crea il messaggio con pgpy.PGPMessage.new e lo cifra con pub_key.encrypt, scrivendo il risultato nel file di output. Per il decrypt lato Monitoring Tool si potrà adottare la logica speculare sempre con pgpy, usando la chiave privata su Secret Manager.
+
+Generazione del checksum (accessoria): la funzione create_checksum_file scarica il file dal bucket GCS via gsutil, calcola l'hash (di default sha256 con hashlib) e genera tramite pandas un CSV con l'hash e il conteggio delle righe, ricaricandolo poi sul bucket GCS.
+</pre>
