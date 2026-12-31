@@ -18,5 +18,47 @@
 <h1>Translation</h1>
 <h3>Config</h3>
 <pre>
-Hi Raquel, just following up on your message from yesterday. Do you still need me to perform the SDLC test?
+Crea una nuova Agent Skill nel workspace in `.github/skills/tm-req-triage/` (con `SKILL.md` e file di riferimento separati nella sottocartella `references/`) e verifica se conviene collegarla alla skill esistente `.github/skills/transaction-monitoring-bigframes/SKILL.md` senza sovrascriverne le regole già presenti.
+
+Prima di scrivere qualsiasi file, ispeziona:
+- `.github/skills/transaction-monitoring-bigframes/SKILL.md`
+- `.github/skills/transaction-monitoring-bigframes/param_rules_bigframes_technical.md`
+- `tmonitor/common/param_rules_bigframes.py` e `tmonitor/common/param_rules.py`
+- `tmonitor/preproc_uat_bigframes.py`
+- `input_tm/PARAM_FIN_INSTRUMENT_RULES.csv`
+
+Obiettivo della skill `tm-req-triage`:
+Dato un elenco di nuovi requisiti SIGMA (incollati in chat, in CSV, Markdown o esportati da Excel BRD), analizzarli e produrre una valutazione tecnica strutturata prima di scrivere codice di produzione.
+
+Requisiti di struttura dello standard Agent Skills:
+- Nel frontmatter YAML di `SKILL.md` imposta:
+  - `name: tm-req-triage` (esattamente uguale al nome cartella)
+  - `description`: chiara e ricca di parole chiave (requisiti SIGMA, BRD, triage, compatibilità rolling T+N, confronto periodi, param_rules_bigframes)
+  - `argument-hint: "[lista requisiti BRD o percorso file CSV/MD]"`
+  - `context: fork`
+- Tieni `SKILL.md` sotto le 300-400 righe e sposta tabelle di mapping, template CSV e checklist estese in `references/` collegandoli con path relativi (es. `[mapping pattern](./references/pattern-mapping.md)`).
+
+Logica di analisi che la skill deve imporre (ispirata al workflow di triage su rolling vs confronto periodi):
+1. Deduplica e audit qualità del BRD:
+   - segnala righe duplicate (stesso ID o testo identico), campi mancanti/troncati e incoerenze tra titolo, razionale, lista correlata e testo del requisito (es. versamenti contanti vs bonifici in entrata, entrata vs uscita, soglia % assente);
+   - segnala ambiguità temporali (es. "timeframe di 6 mesi" con `(T, T-3)` e `(T-4, T-6)`).
+2. Classificazione esplicita di ogni regola in uno di questi pattern:
+   - **Confronto periodi (no rolling giornaliero):** usa `filter_data_by_months(..., delta_giorni=0)` + aggregazione sui blocchi mensili + `get_perc_scostamento`. Verifica se serve `inner` join sulle chiavi comuni ("non visualizzare se manca uno dei due insiemi") oppure `left` join con gestione esplicita di `t0 = 0` (`SAFE_DIVIDE` -> `NULL`), e se serve soglia superiore ("NON superano", equivalente di `greater=False`). Non usare `filter_by_timeRange`.
+   - **Rolling giornaliero `T+N`:** usa `timeDelta` + `filter_data_by_months` + `filter_by_timeRange` + `get_perc_scostamento`. Distingui esplicitamente 4 modalità di ancoraggio:
+     (a) `max` per gruppo (stile regole 67/69),
+     (b) `min` per gruppo (stile regola 68 — segnalando eventuali discrepanze di segno in `PARAMETRO_1` nel CSV),
+     (c) unione di date distinte per singolo evento (ancora compatibile con `filter_by_timeRange`, ma senza tracciabilità dell'evento padre),
+     (d) scansione ordinata "ultimo evento e andare a ritroso" o matching 1-a-1/anti-doppio conteggio -> richiede range join/window in BigQuery SQL tramite `bpd.read_gbq_query`.
+   - **Parziale / Estensioni fuori dagli helper attuali:** segnala esplicitamente pre-filtri storici (es. `T-12 mesi`, chiarendo se `T` è escluso), `COUNT(DISTINCT ...)` su controparti, nuove fonti dati/ambiti (es. finanziamenti, assegni circolari, carte/MCC), liste esterne (ATECO, crowdfunding, paesi a rischio, keyword) e preprocessing testo con `preproc_uat_bigframes.preprocessing` (da eseguire solo dopo filtri precoci su mese/segno/liste per il limite `.to_pandas()`).
+3. Convenzioni `param_rules` / CSV:
+   - includi in `references/csv-template.md` il mapping dei parametri per cluster, il ruolo del valore sentinella `999999999` (`NUMERO_MESI < 999`), il cast esplicito e la regola sui delta globali vs per cluster.
+4. Controlli vincolanti prima del codice:
+   - non inventare mai decisioni business mancanti (chiave `NDG` vs `NDG+RAPPORTO`, inclusione/esclusione `T+0`, giorni di calendario vs lavorativi, direzione segno/valore assoluto, soglie Priorità 2 vs 3, liste mancanti): elencarle sempre in una sezione "Assunzioni aperte da confermare".
+   - non mischiare API PySpark in flussi BigFrames.
+5. Output richiesto quando la skill viene invocata:
+   - tabella di sintesi compatibilità (una riga per regola unica) + riepilogo conteggi (`Compatibile`, `Compatibile con verifica semantica`, `Parziale`, `No rolling / Confronto periodi`, `Duplicati`);
+   - scheletro di flusso e bozza CSV parametri per il pattern scelto;
+   - proposta di fixture sintetica (casi Priorità 1/2/3 + casi limite `T+0`, `T+N`, `T+N+1`, sconfinamento mese/anno, cluster `999999999`, assenza di un insieme) con `assert` verificabili in locale/Colab o BigFrames.
+
+Dopo aver creato i file, verifica la validità del YAML frontmatter, controlla che tutti i link relativi funzionino e forniscimi un esempio di comando per testarla.
 </pre>
